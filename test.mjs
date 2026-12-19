@@ -47,7 +47,7 @@ for (const width of [20,40,60,80,120,160]) {
 }
 emit('tool_execution_start',{toolCallId:'1',toolName:'bash'}); assert.match(line(), /Running bash/);
 emit('tool_execution_end',{toolCallId:'1'}); assert.match(line(), /Demo +90% 2d4h \(1\)$/);
-select({provider:'strata',id:'local'}); assert.equal(statuses.size,0); assert(!line().includes('Last'));
+select({provider:'example',id:'local'}); assert.equal(statuses.size,0); assert(!line().includes('Last'));
 oauth=false; select(gpt); await tick(); assert.equal(requests,1);
 oauth=true; plan='free'; select(codex); await tick(); assert.equal(statuses.size,0);
 plan='plus'; select(codex); await tick(); assert.match(line(), /90%/);

@@ -1,4 +1,4 @@
-// Two-row footer adapted from Ada's goal.ts, without goal management or progress widgets.
+// Keep activity and extension statuses on the path row so the footer stays two rows.
 import { SettingsManager, type ExtensionAPI, type ExtensionContext, type Theme, type ReadonlyFooterDataProvider } from '@earendil-works/pi-coding-agent';
 import { truncateToWidth, visibleWidth } from '@earendil-works/pi-tui';
 import { relative, resolve, sep, isAbsolute } from 'node:path';
@@ -85,7 +85,6 @@ export default function (pi: ExtensionAPI) {
 			if (statsWidth + 2 + visibleWidth(withProvider) <= width) rightSide = withProvider;
 		}
 		const otherStatuses = Array.from(footerData.getExtensionStatuses().entries())
-			.filter(([key]) => !key.startsWith('strata-progress'))
 			.sort(([a], [b]) => Number(b === 'openai-weekly') - Number(a === 'openai-weekly') || a.localeCompare(b))
 			.map(([, text]) => sanitizeStatusText(text));
 		const row = (left: string, right: string): string => {

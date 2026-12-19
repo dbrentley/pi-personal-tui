@@ -1,32 +1,47 @@
-# Personal Pi TUI
+# Pi Personal TUI
 
-One Pi package for Windows and Linux. Two footer rows, no extra widget.
+A two-row footer for [Pi](https://pi.dev/) on Windows and Linux. See your session, context budget, and active model at a glance. GPT activity and weekly ChatGPT usage fit on the same two rows.
 
 ```text
-~ • Project • Writing 6.4s                        90% 2d4h (1)
-~0.0%/164k · max 262k                    (openai) gpt-example
+~ • Project • Writing 6.4s                       90% 2d4h (1)
+~0.0%/164k · max 262k                   (openai) gpt-example
 ```
 
-## New machine
+## Install
 
-Install Pi (tested against 1.10.0) and Git. No GitHub login is required. Run:
+With Pi and Git installed, run this in your terminal. No GitHub login is required.
 
 ```sh
 pi install git:github.com/dbrentley/pi-personal-tui
 ```
 
-Start Pi or run `/reload`. For a paid ChatGPT plan, run `/login openai-codex` with the same ChatGPT account used for OpenAI. This extra login reads usage; you can keep your existing model. `/weekly` refreshes and shows the local reset time. Run `pi update --extension git:github.com/dbrentley/pi-personal-tui` in the shell and `/reload` in Pi for updates. Credentials, model choices and per-machine providers are not bundled.
+Start Pi or run `/reload` in an existing session. Tested with Pi 1.10.0.
 
-## Existing installations
+If you already use a custom footer or the standalone weekly meter, disable it first. This package replaces the default footer and includes its own `/weekly` command.
 
-This package **includes** the weekly extension and owns the footer. Don't load two copies. Remove the standalone package with `pi remove git:github.com/dbrentley/pi-openai-weekly` or move loose `openai-weekly.ts` and `two-row-footer.ts` out of `~/.pi/agent/extensions/` before installing. If using Ada's `goal.ts`, set `"footerInline": false` in `~/.pi/agent/goal.json` (preserve other options) so it doesn't replace this footer. Strata's separate progress widget is not included.
+## Read the footer
 
-## Behavior
+- **Top left:** Working directory, Git branch, and session name. On GPT models, the current activity and elapsed time appear here while a request or tool runs, then disappear.
+- **Top right:** `90% 2d4h (1)` means 90% of the weekly allowance remains, the window resets in 2 days and 4 hours, and the account has one reset credit. A credit may not be usable yet.
+- **Bottom left:** `~0.0%/164k · max 262k` shows approximate usage against the compaction budget, followed by the model's full context window.
+- **Bottom right:** Model and thinking level, plus the provider when space permits.
 
-- Path, branch and session. While GPT is busy, a short phase and elapsed time appear after the session name. They disappear when the request or tool finishes.
-- The right side shows weekly percentage, countdown and reset credits for subscription GPT with a paid plan. Other providers and API-key models clear the meter and stop polling. Plan detection uses the Codex login; use the same account. The unofficial `https://chatgpt.com/backend-api/wham/usage` endpoint is polled every two minutes; countdown updates locally each minute. No additional model calls.
-- Bottom row: context used relative to the compaction budget, full context window, model and thinking level. These reflect local settings.
+## Optional ChatGPT usage meter
+
+For a paid ChatGPT subscription, run `/login openai-codex` in Pi with the same account you use for GPT. You can keep your current model. Run `/weekly` to refresh the meter and see the reset time in your local time zone.
+
+The meter uses Pi's local OAuth credentials to request usage directly from `https://chatgpt.com/backend-api/wham/usage` every two minutes. This unofficial endpoint may change. The countdown updates locally once a minute. The extension does not save credentials or make extra model calls.
+
+Switching to an API-key model or another provider hides the meter and stops polling. The rest of the footer works without a ChatGPT login.
+
+## Update
+
+```sh
+pi update --extension git:github.com/dbrentley/pi-personal-tui
+```
+
+Run `/reload` in Pi to load the update.
 
 ## Tests
 
-With Pi packages available to Node's module resolver, run `node --experimental-strip-types test.mjs` (Node 22.24+). Mock data only.
+With Pi packages available to Node's module resolver, run `node --experimental-strip-types test.mjs` (Node 22.24+). Tests use mock data only.
