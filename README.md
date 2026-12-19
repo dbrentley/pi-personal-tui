@@ -9,7 +9,7 @@ One Pi package for Windows and Linux. Two footer rows, no extra widget.
 
 ## New machine
 
-Install Pi (tested against 1.10.0) and give Git access to this private repository. For example, with GitHub CLI use `gh auth login` and `gh auth setup-git`. Then run:
+Install Pi (tested against 1.10.0) and Git. No GitHub login is required. Run:
 
 ```sh
 pi install git:github.com/dbrentley/pi-personal-tui
