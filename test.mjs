@@ -41,12 +41,12 @@ for (const [type, phase] of [['thinking_delta','Thinking'],['text_delta','Writin
   emit('message_update',{assistantMessageEvent:{type,delta:'test'}}); assert(line().includes(phase));
 }
 emit('message_end',{message:{role:'assistant',usage:{input:100,output:80,cacheRead:900,cacheWrite:0,reasoning:20}}});
-assert.match(line(), /100 read · 900 cached \(90.0%\) · 80 out \(20 reasoning\)/);
+assert.match(line(), /Demo +90% 2d4h \(1\)$/);
 for (const width of [20,40,60,80,120,160]) {
   const rows = footer.render(width); assert.equal(rows.length,2); assert(rows.every(r=>visibleWidth(r)<=width));
 }
 emit('tool_execution_start',{toolCallId:'1',toolName:'bash'}); assert.match(line(), /Running bash/);
-emit('tool_execution_end',{toolCallId:'1'}); assert.match(line(), /Last/);
+emit('tool_execution_end',{toolCallId:'1'}); assert.match(line(), /Demo +90% 2d4h \(1\)$/);
 select({provider:'strata',id:'local'}); assert.equal(statuses.size,0); assert(!line().includes('Last'));
 oauth=false; select(gpt); await tick(); assert.equal(requests,1);
 oauth=true; plan='free'; select(codex); await tick(); assert.equal(statuses.size,0);

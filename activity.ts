@@ -5,14 +5,12 @@ export function isGPT(model: ExtensionContext['model']) {
 }
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
-const count = (n: number) => n.toLocaleString('en-US');
 
 export function trackActivity(pi: ExtensionAPI, repaint: () => void) {
   let enabled = false;
   let timer: ReturnType<typeof setInterval> | undefined;
-  let call: { start: number; phase: string; first?: number; chars: number } | undefined;
+  let call: { start: number; phase: string } | undefined;
   const tools = new Map<string, { name: string; start: number }>();
-  let last = '';
 
   function sync() {
     if (!call && !tools.size) {
@@ -31,7 +29,6 @@ export function trackActivity(pi: ExtensionAPI, repaint: () => void) {
   }
   function reset(active: boolean) {
     enabled = active;
-    last = '';
     settle();
   }
   pi.on('session_start', (_, ctx) => reset(ctx.mode === 'tui' && isGPT(ctx.model)));
@@ -39,7 +36,7 @@ export function trackActivity(pi: ExtensionAPI, repaint: () => void) {
   pi.on('session_shutdown', () => reset(false));
   pi.on('agent_settled', settle);
   function begin() {
-    call = { start: performance.now(), phase: 'Waiting', chars: 0 };
+    call = { start: performance.now(), phase: 'Waiting' };
     sync();
   }
   pi.on('before_provider_request', () => { if (enabled) begin(); });
@@ -53,22 +50,10 @@ export function trackActivity(pi: ExtensionAPI, repaint: () => void) {
     const phase = e.type === 'thinking_delta' ? 'Thinking' : e.type === 'text_delta' ? 'Writing' : 'Preparing tool';
     const changed = phase !== call.phase;
     call.phase = phase;
-    call.first ??= performance.now();
-    call.chars += e.delta.length;
     if (changed) repaint();
   });
   pi.on('message_end', ({ message: m }) => {
     if (!enabled || m.role !== 'assistant' || !call) return;
-    const elapsed = seconds(performance.now() - call.start);
-    const first = call.first === undefined ? '' : ` · first ${seconds(call.first - call.start)}`;
-    if (m.stopReason === 'aborted' || m.stopReason === 'error') {
-      last = `${m.stopReason === 'error' ? 'Error' : 'Stopped'} · ${elapsed}`;
-    } else {
-      const { input, output, cacheRead, cacheWrite, reasoning } = m.usage;
-      const total = input + cacheRead + cacheWrite;
-      const cache = total ? ` · ${count(cacheRead)} cached (${(100 * cacheRead / total).toFixed(1)}%)` : '';
-      last = `Last ${elapsed} · ${count(input)} read${cache} · ${count(output)} out${reasoning ? ` (${count(reasoning)} reasoning)` : ''}${first}`;
-    }
     call = undefined;
     sync();
   });
@@ -83,10 +68,6 @@ export function trackActivity(pi: ExtensionAPI, repaint: () => void) {
     const now = performance.now();
     const tool = tools.values().next().value;
     if (tool) return `Running ${tool.name}${tools.size > 1 ? ` +${tools.size - 1}` : ''} · ${seconds(now - tool.start)}`;
-    if (!call) return last;
-    // Visible deltas only. OpenAI doesn't stream exact token counters.
-    const ms = call.first === undefined ? 0 : now - call.first;
-    const speed = ms >= 500 ? ` · ~${Math.round(call.chars * 250 / ms)} tok/s` : '';
-    return `${call.phase} · ${seconds(now - call.start)}${speed}`;
+    return call ? `${call.phase} ${seconds(now - call.start)}` : '';
   };
 }
