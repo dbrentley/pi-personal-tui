@@ -1,0 +1,9 @@
+{
+  "name": "pi-personal-tui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal two-row Pi footer with inline GPT activity and subscription usage",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./index.ts"] }
+}
